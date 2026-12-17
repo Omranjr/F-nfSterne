@@ -563,7 +563,17 @@
 
     .app-download-label .gold { color: var(--gold); }
 
-    .app-store-badge {
+    /* Both store badges side by side; they wrap under each other on narrow phones. */
+    .app-download-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .app-store-badge,
+    .play-store-badge {
       display: inline-flex;
       border-radius: 9px;
       line-height: 0;
@@ -574,19 +584,22 @@
         box-shadow 0.28s cubic-bezier(.2,.7,.2,1);
     }
 
-    .app-store-badge:hover {
+    .app-store-badge:hover,
+    .play-store-badge:hover {
       transform: translateY(-2px);
       box-shadow:
         0 14px 30px rgba(0, 0, 0, 0.45),
         0 0 0 1px rgba(212, 180, 90, 0.35);
     }
 
-    .app-store-badge:active {
+    .app-store-badge:active,
+    .play-store-badge:active {
       transform: translateY(0) scale(0.98);
       transition-duration: 0.12s;
     }
 
-    .app-store-badge:focus-visible {
+    .app-store-badge:focus-visible,
+    .play-store-badge:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: 4px;
     }
@@ -596,6 +609,40 @@
       height: 52px;
       width: auto;
     }
+
+    /* Google's official badge (646 x 250 with its own clear space). Google asks
+       for the artwork unchanged and at least 40px of badge height. The PNG has
+       about 12px of transparent margin per 52px of badge, so it is drawn larger
+       and pulled in with negative margins to match the App Store badge. */
+    .play-store-badge img {
+      display: block;
+      height: 80px;
+      width: auto;
+      margin: -14px -10px;
+    }
+
+    /* Only if Google's artwork can't be reached: a plain text badge (no logo is
+       redrawn) so the link still reads as "Google Play". */
+    .play-store-fallback {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      height: 52px;
+      padding: 0 18px;
+      background: #000;
+      border: 1px solid #A6A6A6;
+      border-radius: 9px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      line-height: 1;
+    }
+
+    .play-store-fallback-small { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+    .play-store-fallback-big   { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+
+    .play-store-badge.fallback img { display: none; }
+    .play-store-badge.fallback .play-store-fallback { display: inline-flex; }
 
     /* Only if Apple's artwork can't be reached: a plain text badge so the
        link still reads as "App Store" instead of a broken image. */
@@ -1168,26 +1215,41 @@
 
       </nav>
 
-      <!-- 4) iOS app — official "Laden im App Store" badge.
+      <!-- 4) The app — official "Laden im App Store" and "Jetzt bei Google Play" badges.
+           Google Play: official German badge (de_badge_web_generic.png); for English
+           swap de for en in the image URL and set alt="Get it on Google Play".
            For the English badge swap de-de for en-us in both image URLs
            and set alt="Download on the App Store". -->
       <div class="app-download">
         <p class="app-download-label">Unsere App <span class="gold">·</span> Jetzt verfügbar</p>
-        <a class="app-store-badge"
-           href="https://apps.apple.com/de/app/f%C3%BCnf-sterne/id6814974052"
-           target="_blank" rel="noopener noreferrer"
-           aria-label="Fünf Sterne App im App Store laden">
-          <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/de-de"
-               data-fallback-src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/de-de"
-               alt="Laden im App Store" height="52" />
-          <span class="app-store-fallback" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-            <span class="app-store-fallback-text">
-              <span class="app-store-fallback-small">Laden im</span>
-              <span class="app-store-fallback-big">App Store</span>
+        <div class="app-download-badges">
+          <a class="app-store-badge"
+             href="https://apps.apple.com/de/app/f%C3%BCnf-sterne/id6814974052"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Fünf Sterne App im App Store laden">
+            <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/de-de"
+                 data-fallback-src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/de-de"
+                 alt="Laden im App Store" height="52" />
+            <span class="app-store-fallback" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <span class="app-store-fallback-text">
+                <span class="app-store-fallback-small">Laden im</span>
+                <span class="app-store-fallback-big">App Store</span>
+              </span>
             </span>
-          </span>
-        </a>
+          </a>
+          <a class="play-store-badge"
+             href="https://play.google.com/store/apps/details?id=de.funfsterne.app&hl=de"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Fünf Sterne App bei Google Play laden">
+            <img src="https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png"
+                 alt="Jetzt bei Google Play" height="80" />
+            <span class="play-store-fallback" aria-hidden="true">
+              <span class="play-store-fallback-small">Jetzt bei</span>
+              <span class="play-store-fallback-big">Google Play</span>
+            </span>
+          </a>
+        </div>
       </div>
 
       <!-- ===== BOOKING CTA ===== -->
@@ -1250,6 +1312,16 @@
           badge.classList.add('fallback');
         }
       }
+      img.addEventListener('error', onError);
+      if (img.complete && img.naturalWidth === 0) onError();
+    })();
+
+    // Google Play badge: if Google's artwork can't be reached, show the text badge.
+    (function wirePlayBadge() {
+      const badge = document.querySelector('.play-store-badge');
+      const img = badge && badge.querySelector('img');
+      if (!img) return;
+      function onError() { badge.classList.add('fallback'); }
       img.addEventListener('error', onError);
       if (img.complete && img.naturalWidth === 0) onError();
     })();
